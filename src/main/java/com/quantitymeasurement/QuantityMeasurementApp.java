@@ -4,7 +4,7 @@ import java.util.Objects;
 
 /**
  * The QuantityMeasurementApp class provides APIs for quantity comparisons,
- * unit conversions, and arithmetic operations between various length units.
+ * unit conversions, and flexible arithmetic operations with explicit target unit support.
  */
 public class QuantityMeasurementApp {
 
@@ -53,18 +53,30 @@ public class QuantityMeasurementApp {
         }
 
         /**
-         * UC6: Adds another QuantityLength to this one.
-         * The result is returned in the unit of the first operand (this).
+         * UC7: Adds another QuantityLength and returns result in specified target unit.
+         */
+        public QuantityLength add(QuantityLength that, LengthUnit targetUnit) {
+            if (that == null || targetUnit == null) {
+                throw new IllegalArgumentException("Operand and target unit cannot be null");
+            }
+            return new QuantityLength(calculateSum(that, targetUnit), targetUnit);
+        }
+
+        /**
+         * UC6: Adds another QuantityLength with implicit target unit (this unit).
          */
         public QuantityLength add(QuantityLength that) {
-            if (that == null) {
-                throw new IllegalArgumentException("Operand cannot be null");
-            }
+            return add(that, this.unit);
+        }
+
+        /**
+         * Private utility method for addition conversion on base unit value.
+         */
+        private double calculateSum(QuantityLength that, LengthUnit targetUnit) {
             double v1 = this.unit.convertToBase(this.value);
             double v2 = that.unit.convertToBase(that.value);
             double sumInBase = v1 + v2;
-            double sumInThisUnit = sumInBase / this.unit.getConversionFactor();
-            return new QuantityLength(sumInThisUnit, this.unit);
+            return sumInBase / targetUnit.getConversionFactor();
         }
 
         public double getValue() {
@@ -92,28 +104,36 @@ public class QuantityMeasurementApp {
 
         @Override
         public String toString() {
-            return String.format("%.2f %s", value, unit);
+            return String.format("%.3f %s", value, unit);
         }
     }
 
-    public static QuantityLength add(QuantityLength l1, QuantityLength l2) {
+    // Static API methods for addition
+
+    public static QuantityLength add(QuantityLength l1, QuantityLength l2, LengthUnit targetUnit) {
         if (l1 == null) throw new IllegalArgumentException("First operand cannot be null");
-        return l1.add(l2);
+        return l1.add(l2, targetUnit);
     }
 
-    public static void demonstrateLengthAddition(QuantityLength l1, QuantityLength l2) {
-        QuantityLength result = l1.add(l2);
-        System.out.printf("Input: add(%s, %s) -> Output: %s\n", l1, l2, result);
+    public static void demonstrateLengthAddition(QuantityLength l1, QuantityLength l2, LengthUnit targetUnit) {
+        QuantityLength result = l1.add(l2, targetUnit);
+        System.out.printf("Input: add(%s, %s, %s) -> Output: %s\n", l1, l2, targetUnit, result);
     }
 
     public static void main(String[] args) {
-        System.out.println("--- UC6: Addition of Two Length Units ---");
-        demonstrateLengthAddition(new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(2.0, LengthUnit.FEET));
-        demonstrateLengthAddition(new QuantityLength(1.0, LengthUnit.FEET), new QuantityLength(12.0, LengthUnit.INCH));
-        demonstrateLengthAddition(new QuantityLength(12.0, LengthUnit.INCH), new QuantityLength(1.0, LengthUnit.FEET));
-        demonstrateLengthAddition(new QuantityLength(1.0, LengthUnit.YARD), new QuantityLength(3.0, LengthUnit.FEET));
-        demonstrateLengthAddition(new QuantityLength(2.54, LengthUnit.CENTIMETER), new QuantityLength(1.0, LengthUnit.INCH));
-        demonstrateLengthAddition(new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(0.0, LengthUnit.INCH));
-        demonstrateLengthAddition(new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(-2.0, LengthUnit.FEET));
+        System.out.println("--- UC7: Addition with Target Unit Specification ---");
+        
+        QuantityLength feet1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength inch12 = new QuantityLength(12.0, LengthUnit.INCH);
+
+        demonstrateLengthAddition(feet1, inch12, LengthUnit.FEET);
+        demonstrateLengthAddition(feet1, inch12, LengthUnit.INCH);
+        demonstrateLengthAddition(feet1, inch12, LengthUnit.YARD);
+        
+        demonstrateLengthAddition(new QuantityLength(1.0, LengthUnit.YARD), new QuantityLength(3.0, LengthUnit.FEET), LengthUnit.YARD);
+        demonstrateLengthAddition(new QuantityLength(36.0, LengthUnit.INCH), new QuantityLength(1.0, LengthUnit.YARD), LengthUnit.FEET);
+        demonstrateLengthAddition(new QuantityLength(2.54, LengthUnit.CENTIMETER), new QuantityLength(1.0, LengthUnit.INCH), LengthUnit.CENTIMETER);
+        demonstrateLengthAddition(new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(0.0, LengthUnit.INCH), LengthUnit.YARD);
+        demonstrateLengthAddition(new QuantityLength(5.0, LengthUnit.FEET), new QuantityLength(-2.0, LengthUnit.FEET), LengthUnit.INCH);
     }
 }
