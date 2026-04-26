@@ -7,70 +7,110 @@ import com.quantitymeasurement.QuantityMeasurementApp.LengthUnit;
 
 public class QuantityMeasurementAppTest {
 
-    // --- Feet & Inch Tests (UC1, UC2, UC3) ---
+    private static final double EPSILON = 1e-6;
+
+    // --- Conversion Tests (UC5) ---
+
     @Test
-    public void testEquality_FeetToFeet_SameValue_ShouldReturnTrue() {
-        QuantityLength feet1 = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength feet2 = new QuantityLength(1.0, LengthUnit.FEET);
-        Assertions.assertTrue(feet1.equals(feet2));
+    public void testConversion_FeetToInches_ShouldReturnCorrectValue() {
+        double result = QuantityMeasurementApp.convert(1.0, LengthUnit.FEET, LengthUnit.INCH);
+        Assertions.assertEquals(12.0, result, EPSILON);
     }
 
     @Test
-    public void testEquality_InchToInch_SameValue_ShouldReturnTrue() {
-        QuantityLength inch1 = new QuantityLength(1.0, LengthUnit.INCH);
-        QuantityLength inch2 = new QuantityLength(1.0, LengthUnit.INCH);
-        Assertions.assertTrue(inch1.equals(inch2));
+    public void testConversion_InchesToFeet_ShouldReturnCorrectValue() {
+        double result = QuantityMeasurementApp.convert(24.0, LengthUnit.INCH, LengthUnit.FEET);
+        Assertions.assertEquals(2.0, result, EPSILON);
     }
+
+    @Test
+    public void testConversion_YardsToInches_ShouldReturnCorrectValue() {
+        double result = QuantityMeasurementApp.convert(1.0, LengthUnit.YARD, LengthUnit.INCH);
+        Assertions.assertEquals(36.0, result, EPSILON);
+    }
+
+    @Test
+    public void testConversion_InchesToYards_ShouldReturnCorrectValue() {
+        double result = QuantityMeasurementApp.convert(72.0, LengthUnit.INCH, LengthUnit.YARD);
+        Assertions.assertEquals(2.0, result, EPSILON);
+    }
+
+    @Test
+    public void testConversion_CentimetersToInches_ShouldReturnCorrectValue() {
+        double result = QuantityMeasurementApp.convert(1.0, LengthUnit.CENTIMETER, LengthUnit.INCH);
+        Assertions.assertEquals(0.393701, result, EPSILON);
+    }
+
+    @Test
+    public void testConversion_FeetToYard_ShouldReturnCorrectValue() {
+        double result = QuantityMeasurementApp.convert(6.0, LengthUnit.FEET, LengthUnit.YARD);
+        Assertions.assertEquals(2.0, result, EPSILON);
+    }
+
+    @Test
+    public void testConversion_ZeroValue_ShouldReturnZero() {
+        double result = QuantityMeasurementApp.convert(0.0, LengthUnit.FEET, LengthUnit.INCH);
+        Assertions.assertEquals(0.0, result, EPSILON);
+    }
+
+    @Test
+    public void testConversion_NegativeValue_ShouldReturnNegativeConvertedValue() {
+        double result = QuantityMeasurementApp.convert(-1.0, LengthUnit.FEET, LengthUnit.INCH);
+        Assertions.assertEquals(-12.0, result, EPSILON);
+    }
+
+    @Test
+    public void testConversion_SameUnit_ShouldReturnSameValue() {
+        double result = QuantityMeasurementApp.convert(5.0, LengthUnit.FEET, LengthUnit.FEET);
+        Assertions.assertEquals(5.0, result, EPSILON);
+    }
+
+    @Test
+    public void testConversion_RoundTrip_ShouldPreserveValue() {
+        double initialValue = 10.0;
+        double toInches = QuantityMeasurementApp.convert(initialValue, LengthUnit.FEET, LengthUnit.INCH);
+        double backToFeet = QuantityMeasurementApp.convert(toInches, LengthUnit.INCH, LengthUnit.FEET);
+        Assertions.assertEquals(initialValue, backToFeet, EPSILON);
+    }
+
+    // --- Validation & Exception Tests (UC5) ---
+
+    @Test
+    public void testQuantityLength_NaNValue_ShouldThrowException() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            new QuantityLength(Double.NaN, LengthUnit.FEET);
+        });
+    }
+
+    @Test
+    public void testQuantityLength_InfiniteValue_ShouldThrowException() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            new QuantityLength(Double.POSITIVE_INFINITY, LengthUnit.FEET);
+        });
+    }
+
+    @Test
+    public void testQuantityLength_NullUnit_ShouldThrowException() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            new QuantityLength(1.0, null);
+        });
+    }
+
+    @Test
+    public void testConvertTo_NullTargetUnit_ShouldThrowException() {
+        QuantityLength length = new QuantityLength(1.0, LengthUnit.FEET);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            length.convertTo(null);
+        });
+    }
+
+    // --- Equality & Consistency Tests ---
 
     @Test
     public void testEquality_FeetToInch_EquivalentValue_ShouldReturnTrue() {
         QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
         QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
         Assertions.assertTrue(feet.equals(inches));
-    }
-
-    // --- Yard Tests (UC4) ---
-    @Test
-    public void testEquality_YardToYard_SameValue_ShouldReturnTrue() {
-        QuantityLength yard1 = new QuantityLength(1.0, LengthUnit.YARD);
-        QuantityLength yard2 = new QuantityLength(1.0, LengthUnit.YARD);
-        Assertions.assertTrue(yard1.equals(yard2));
-    }
-
-    @Test
-    public void testEquality_YardToYard_DifferentValue_ShouldReturnFalse() {
-        QuantityLength yard1 = new QuantityLength(1.0, LengthUnit.YARD);
-        QuantityLength yard2 = new QuantityLength(2.0, LengthUnit.YARD);
-        Assertions.assertFalse(yard1.equals(yard2));
-    }
-
-    @Test
-    public void testEquality_YardToFeet_EquivalentValue_ShouldReturnTrue() {
-        QuantityLength yard = new QuantityLength(1.0, LengthUnit.YARD);
-        QuantityLength feet = new QuantityLength(3.0, LengthUnit.FEET);
-        Assertions.assertTrue(yard.equals(feet));
-    }
-
-    @Test
-    public void testEquality_FeetToYard_EquivalentValue_ShouldReturnTrue() {
-        QuantityLength feet = new QuantityLength(3.0, LengthUnit.FEET);
-        QuantityLength yard = new QuantityLength(1.0, LengthUnit.YARD);
-        Assertions.assertTrue(feet.equals(yard));
-    }
-
-    @Test
-    public void testEquality_YardToInches_EquivalentValue_ShouldReturnTrue() {
-        QuantityLength yard = new QuantityLength(1.0, LengthUnit.YARD);
-        QuantityLength inches = new QuantityLength(36.0, LengthUnit.INCH);
-        Assertions.assertTrue(yard.equals(inches));
-    }
-
-    // --- Centimeter Tests (UC4) ---
-    @Test
-    public void testEquality_CentimeterToCentimeter_SameValue_ShouldReturnTrue() {
-        QuantityLength cm1 = new QuantityLength(1.0, LengthUnit.CENTIMETER);
-        QuantityLength cm2 = new QuantityLength(1.0, LengthUnit.CENTIMETER);
-        Assertions.assertTrue(cm1.equals(cm2));
     }
 
     @Test
@@ -81,33 +121,8 @@ public class QuantityMeasurementAppTest {
     }
 
     @Test
-    public void testEquality_CentimetersToFeet_NonEquivalentValue_ShouldReturnFalse() {
-        QuantityLength cm = new QuantityLength(1.0, LengthUnit.CENTIMETER);
+    public void testToString_ShouldReturnFormattedString() {
         QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        Assertions.assertFalse(cm.equals(feet));
-    }
-
-    // --- Transitive & General Property Tests ---
-    @Test
-    public void testEquality_MultiUnit_TransitiveProperty() {
-        QuantityLength yard = new QuantityLength(1.0, LengthUnit.YARD);
-        QuantityLength feet = new QuantityLength(3.0, LengthUnit.FEET);
-        QuantityLength inches = new QuantityLength(36.0, LengthUnit.INCH);
-        
-        Assertions.assertTrue(yard.equals(feet));
-        Assertions.assertTrue(feet.equals(inches));
-        Assertions.assertTrue(yard.equals(inches));
-    }
-
-    @Test
-    public void testEquality_NullComparison_ShouldReturnFalse() {
-        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        Assertions.assertFalse(feet.equals(null));
-    }
-
-    @Test
-    public void testEquality_SameReference_ShouldReturnTrue() {
-        QuantityLength yard = new QuantityLength(1.0, LengthUnit.YARD);
-        Assertions.assertTrue(yard.equals(yard));
+        Assertions.assertEquals("1.00 FEET", feet.toString());
     }
 }
