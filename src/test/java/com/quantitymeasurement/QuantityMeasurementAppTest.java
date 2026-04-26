@@ -2,53 +2,69 @@ package com.quantitymeasurement;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import com.quantitymeasurement.QuantityMeasurementApp.QuantityLength;
+import com.quantitymeasurement.QuantityMeasurementApp.LengthUnit;
 
 public class QuantityMeasurementAppTest {
 
-    // Feet Tests
     @Test
-    public void testFeetEquality_SameValue_ShouldReturnTrue() {
-        Assertions.assertTrue(QuantityMeasurementApp.compareFeet(1.0, 1.0));
+    public void testEquality_FeetToFeet_SameValue_ShouldReturnTrue() {
+        QuantityLength feet1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength feet2 = new QuantityLength(1.0, LengthUnit.FEET);
+        Assertions.assertTrue(feet1.equals(feet2));
     }
 
     @Test
-    public void testFeetEquality_DifferentValue_ShouldReturnFalse() {
-        Assertions.assertFalse(QuantityMeasurementApp.compareFeet(1.0, 2.0));
+    public void testEquality_InchToInch_SameValue_ShouldReturnTrue() {
+        QuantityLength inch1 = new QuantityLength(1.0, LengthUnit.INCH);
+        QuantityLength inch2 = new QuantityLength(1.0, LengthUnit.INCH);
+        Assertions.assertTrue(inch1.equals(inch2));
     }
 
     @Test
-    public void testFeetEquality_NullComparison_ShouldReturnFalse() {
-        QuantityMeasurementApp.Feet feet1 = new QuantityMeasurementApp.Feet(1.0);
-        Assertions.assertFalse(feet1.equals(null));
-    }
-
-    // Inches Tests
-    @Test
-    public void testInchesEquality_SameValue_ShouldReturnTrue() {
-        Assertions.assertTrue(QuantityMeasurementApp.compareInches(1.0, 1.0));
+    public void testEquality_FeetToInch_EquivalentValue_ShouldReturnTrue() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
+        Assertions.assertTrue(feet.equals(inches));
     }
 
     @Test
-    public void testInchesEquality_DifferentValue_ShouldReturnFalse() {
-        Assertions.assertFalse(QuantityMeasurementApp.compareInches(1.0, 2.0));
+    public void testEquality_InchToFeet_EquivalentValue_ShouldReturnTrue() {
+        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        Assertions.assertTrue(inches.equals(feet));
     }
 
     @Test
-    public void testInchesEquality_NullComparison_ShouldReturnFalse() {
-        QuantityMeasurementApp.Inches inches1 = new QuantityMeasurementApp.Inches(1.0);
-        Assertions.assertFalse(inches1.equals(null));
+    public void testEquality_FeetToFeet_DifferentValue_ShouldReturnFalse() {
+        QuantityLength feet1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength feet2 = new QuantityLength(2.0, LengthUnit.FEET);
+        Assertions.assertFalse(feet1.equals(feet2));
     }
 
     @Test
-    public void testInchesEquality_SameReference_ShouldReturnTrue() {
-        QuantityMeasurementApp.Inches inches1 = new QuantityMeasurementApp.Inches(1.0);
-        Assertions.assertTrue(inches1.equals(inches1));
+    public void testEquality_InchToInch_DifferentValue_ShouldReturnFalse() {
+        QuantityLength inch1 = new QuantityLength(1.0, LengthUnit.INCH);
+        QuantityLength inch2 = new QuantityLength(2.0, LengthUnit.INCH);
+        Assertions.assertFalse(inch1.equals(inch2));
     }
 
     @Test
-    public void testInchesEquality_NonNumericInput_ShouldReturnFalse() {
-        QuantityMeasurementApp.Inches inches1 = new QuantityMeasurementApp.Inches(1.0);
-        Object nonNumeric = new Object();
-        Assertions.assertFalse(inches1.equals(nonNumeric));
+    public void testEquality_NullComparison_ShouldReturnFalse() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        Assertions.assertFalse(feet.equals(null));
+    }
+
+    @Test
+    public void testEquality_SameReference_ShouldReturnTrue() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        Assertions.assertTrue(feet.equals(feet));
+    }
+
+    @Test
+    public void testEquality_DifferentType_ShouldReturnFalse() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        Object other = new Object();
+        Assertions.assertFalse(feet.equals(other));
     }
 }
