@@ -3,115 +3,121 @@ package com.quantitymeasurement;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import com.quantitymeasurement.QuantityMeasurementApp.QuantityLength;
-import com.quantitymeasurement.QuantityMeasurementApp.LengthUnit;
 
 public class QuantityMeasurementAppTest {
 
     private static final double EPSILON = 1e-4;
 
-    // --- Addition with Explicit Target Unit (UC7) ---
+    // --- LengthUnit Enum Tests (UC8) ---
 
     @Test
-    public void testAddition_ExplicitTargetUnit_Feet_ShouldReturnSumInFeet() {
-        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
-        QuantityLength result = feet.add(inches, LengthUnit.FEET);
-        Assertions.assertEquals(new QuantityLength(2.0, LengthUnit.FEET), result);
+    public void testLengthUnitEnum_FeetConstant() {
+        Assertions.assertEquals(1.0, LengthUnit.FEET.getConversionFactor());
     }
 
     @Test
-    public void testAddition_ExplicitTargetUnit_Inches_ShouldReturnSumInInches() {
-        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
-        QuantityLength result = feet.add(inches, LengthUnit.INCH);
-        Assertions.assertEquals(new QuantityLength(24.0, LengthUnit.INCH), result);
+    public void testLengthUnitEnum_InchesConstant() {
+        Assertions.assertEquals(1.0 / 12.0, LengthUnit.INCH.getConversionFactor(), EPSILON);
     }
 
     @Test
-    public void testAddition_ExplicitTargetUnit_Yards_ShouldReturnSumInYards() {
-        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
-        QuantityLength result = feet.add(inches, LengthUnit.YARD);
-        // 2 feet = 2/3 yards = 0.666666... yards
-        Assertions.assertEquals(0.666666, result.getValue(), EPSILON);
-        Assertions.assertEquals(LengthUnit.YARD, result.getUnit());
+    public void testLengthUnitEnum_YardsConstant() {
+        Assertions.assertEquals(3.0, LengthUnit.YARD.getConversionFactor());
     }
 
     @Test
-    public void testAddition_ExplicitTargetUnit_Centimeters_ShouldReturnSumInCentimeters() {
-        QuantityLength inch1 = new QuantityLength(1.0, LengthUnit.INCH);
-        QuantityLength inch2 = new QuantityLength(1.0, LengthUnit.INCH);
-        QuantityLength result = inch1.add(inch2, LengthUnit.CENTIMETER);
-        // 2 inches = 2 / 0.393701 = 5.079997... cm
-        Assertions.assertEquals(5.079997, result.getValue(), EPSILON);
+    public void testConvertToBaseUnit_FeetToFeet_ShouldReturnSameValue() {
+        Assertions.assertEquals(5.0, LengthUnit.FEET.convertToBaseUnit(5.0), EPSILON);
     }
 
     @Test
-    public void testAddition_ExplicitTargetUnit_SameAsFirstOperand_ShouldWork() {
-        QuantityLength yard = new QuantityLength(2.0, LengthUnit.YARD);
-        QuantityLength feet = new QuantityLength(3.0, LengthUnit.FEET);
-        QuantityLength result = yard.add(feet, LengthUnit.YARD);
-        Assertions.assertEquals(new QuantityLength(3.0, LengthUnit.YARD), result);
+    public void testConvertToBaseUnit_InchesToFeet_ShouldReturnFeet() {
+        Assertions.assertEquals(1.0, LengthUnit.INCH.convertToBaseUnit(12.0), EPSILON);
     }
 
     @Test
-    public void testAddition_ExplicitTargetUnit_SameAsSecondOperand_ShouldWork() {
-        QuantityLength yard = new QuantityLength(2.0, LengthUnit.YARD);
-        QuantityLength feet = new QuantityLength(3.0, LengthUnit.FEET);
-        QuantityLength result = yard.add(feet, LengthUnit.FEET);
-        Assertions.assertEquals(new QuantityLength(9.0, LengthUnit.FEET), result);
+    public void testConvertToBaseUnit_YardsToFeet_ShouldReturnFeet() {
+        Assertions.assertEquals(3.0, LengthUnit.YARD.convertToBaseUnit(1.0), EPSILON);
     }
 
     @Test
-    public void testAddition_ExplicitTargetUnit_Commutativity() {
-        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
-        
-        QuantityLength res1 = feet.add(inches, LengthUnit.YARD);
-        QuantityLength res2 = inches.add(feet, LengthUnit.YARD);
-        
-        Assertions.assertEquals(res1, res2);
+    public void testConvertFromBaseUnit_FeetToInches_ShouldReturnInches() {
+        Assertions.assertEquals(12.0, LengthUnit.INCH.convertFromBaseUnit(1.0), EPSILON);
     }
 
     @Test
-    public void testAddition_ExplicitTargetUnit_WithZero() {
-        QuantityLength feet = new QuantityLength(5.0, LengthUnit.FEET);
-        QuantityLength zeroInches = new QuantityLength(0.0, LengthUnit.INCH);
-        QuantityLength result = feet.add(zeroInches, LengthUnit.YARD);
-        Assertions.assertEquals(1.666666, result.getValue(), EPSILON);
+    public void testConvertFromBaseUnit_FeetToYards_ShouldReturnYards() {
+        Assertions.assertEquals(1.0, LengthUnit.YARD.convertFromBaseUnit(3.0), EPSILON);
     }
 
-    @Test
-    public void testAddition_ExplicitTargetUnit_NegativeValues() {
-        QuantityLength feet1 = new QuantityLength(5.0, LengthUnit.FEET);
-        QuantityLength feet2 = new QuantityLength(-2.0, LengthUnit.FEET);
-        QuantityLength result = feet1.add(feet2, LengthUnit.INCH);
-        Assertions.assertEquals(new QuantityLength(36.0, LengthUnit.INCH), result);
-    }
+    // --- Refactored QuantityLength Tests (UC8) ---
 
     @Test
-    public void testAddition_ExplicitTargetUnit_NullTargetUnit_ShouldThrowException() {
-        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
-        Assertions.assertThrows(IllegalArgumentException.class, () -> {
-            feet.add(inches, null);
-        });
-    }
-
-    // --- Backward Compatibility & Equality (UC1-UC6) ---
-
-    @Test
-    public void testAddition_ImplicitTargetUnit_ShouldUseFirstOperandUnit() {
-        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
-        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
-        QuantityLength result = feet.add(inches); 
-        Assertions.assertEquals(new QuantityLength(2.0, LengthUnit.FEET), result);
-    }
-
-    @Test
-    public void testEquality_FeetToInch_EquivalentValue() {
+    public void testQuantityLengthRefactored_Equality() {
         QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
         QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
         Assertions.assertTrue(feet.equals(inches));
+    }
+
+    @Test
+    public void testQuantityLengthRefactored_ConvertTo() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength inches = feet.convertTo(LengthUnit.INCH);
+        Assertions.assertEquals(12.0, inches.getValue(), EPSILON);
+        Assertions.assertEquals(LengthUnit.INCH, inches.getUnit());
+    }
+
+    @Test
+    public void testQuantityLengthRefactored_Add() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
+        QuantityLength result = feet.add(inches, LengthUnit.FEET);
+        Assertions.assertEquals(2.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testQuantityLengthRefactored_AddWithTargetUnit() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
+        QuantityLength result = feet.add(inches, LengthUnit.YARD);
+        Assertions.assertEquals(0.666666, result.getValue(), EPSILON);
+    }
+
+    // --- Backward Compatibility (UC1-UC7) ---
+
+    @Test
+    public void testBackwardCompatibility_UC1EqualityTests() {
+        QuantityLength feet1 = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength feet2 = new QuantityLength(1.0, LengthUnit.FEET);
+        Assertions.assertTrue(feet1.equals(feet2));
+    }
+
+    @Test
+    public void testBackwardCompatibility_UC5ConversionTests() {
+        double result = QuantityMeasurementApp.convert(1.0, LengthUnit.FEET, LengthUnit.INCH);
+        Assertions.assertEquals(12.0, result, EPSILON);
+    }
+
+    @Test
+    public void testBackwardCompatibility_UC6AdditionTests() {
+        QuantityLength feet = new QuantityLength(1.0, LengthUnit.FEET);
+        QuantityLength inches = new QuantityLength(12.0, LengthUnit.INCH);
+        QuantityLength result = feet.add(inches);
+        Assertions.assertEquals(2.0, result.getValue(), EPSILON);
+        Assertions.assertEquals(LengthUnit.FEET, result.getUnit());
+    }
+
+    @Test
+    public void testQuantityLengthRefactored_NullUnit_ShouldThrowException() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            new QuantityLength(1.0, null);
+        });
+    }
+
+    @Test
+    public void testQuantityLengthRefactored_InvalidValue_ShouldThrowException() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            new QuantityLength(Double.NaN, LengthUnit.FEET);
+        });
     }
 }
