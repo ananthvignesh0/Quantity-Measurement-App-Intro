@@ -376,5 +376,46 @@ public class QuantityMeasurementAppTest {
         Assertions.assertThrows(IllegalArgumentException.class, () -> {
             new Quantity<>(10.0, LengthUnit.FEET).divide(null);
         });
+    // --- UC13: Refactoring Tests ---
+
+    @Test
+    public void testValidation_NullOperand_ConsistentAcrossOperations() {
+        Quantity<LengthUnit> q = new Quantity<>(10.0, LengthUnit.FEET);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> q.add(null));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> q.subtract(null));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> q.divide(null));
+    }
+
+    @Test
+    public void testValidation_CrossCategory_ConsistentAcrossOperations() {
+        Quantity<LengthUnit> length = new Quantity<>(10.0, LengthUnit.FEET);
+        Quantity<WeightUnit> weight = new Quantity<>(5.0, WeightUnit.KILOGRAM);
+        // Using raw type cast to force compilation of invalid type for runtime check
+        Assertions.assertThrows(IllegalArgumentException.class, () -> length.add((Quantity) weight));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> length.subtract((Quantity) weight));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> length.divide((Quantity) weight));
+    }
+
+    @Test
+    public void testValidation_FiniteValue_ConsistentAcrossOperations() {
+        Quantity<LengthUnit> qValid = new Quantity<>(10.0, LengthUnit.FEET);
+        Quantity<LengthUnit> qNaN = new Quantity<>(Double.NaN, LengthUnit.FEET);
+        Quantity<LengthUnit> qInf = new Quantity<>(Double.POSITIVE_INFINITY, LengthUnit.FEET);
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> qValid.add(qNaN));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> qValid.subtract(qNaN));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> qValid.divide(qNaN));
+
+        Assertions.assertThrows(IllegalArgumentException.class, () -> qValid.add(qInf));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> qValid.subtract(qInf));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> qValid.divide(qInf));
+    }
+
+    @Test
+    public void testValidation_NullTargetUnit_AddSubtractReject() {
+        Quantity<LengthUnit> q1 = new Quantity<>(10.0, LengthUnit.FEET);
+        Quantity<LengthUnit> q2 = new Quantity<>(5.0, LengthUnit.FEET);
+        Assertions.assertThrows(IllegalArgumentException.class, () -> q1.add(q2, null));
+        Assertions.assertThrows(IllegalArgumentException.class, () -> q1.subtract(q2, null));
     }
 }

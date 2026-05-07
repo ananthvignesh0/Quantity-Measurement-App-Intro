@@ -37,6 +37,62 @@ public class Quantity<U extends IMeasurable> {
     }
 
     /**
+     * Internal enum to encapsulate arithmetic operations using Lambda expressions.
+     */
+    private enum ArithmeticOperation {
+        ADD((a, b) -> a + b),
+        SUBTRACT((a, b) -> a - b),
+        DIVIDE((a, b) -> {
+            if (Math.abs(b) < 1e-10) throw new ArithmeticException("Division by zero");
+            return a / b;
+        });
+
+        private final java.util.function.DoubleBinaryOperator operator;
+
+        ArithmeticOperation(java.util.function.DoubleBinaryOperator operator) {
+            this.operator = operator;
+        }
+
+        public double compute(double a, double b) {
+            return operator.applyAsDouble(a, b);
+        }
+    }
+
+    /**
+     * Centralized validation helper.
+     */
+    private void validateArithmeticOperands(Quantity<?> other, U targetUnit, boolean targetUnitRequired) {
+        if (other == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        if (targetUnitRequired && targetUnit == null) {
+            throw new IllegalArgumentException("Operand and target unit cannot be null");
+        }
+        if (this.unit.getClass() != other.getUnit().getClass()) {
+            throw new IllegalArgumentException("Cross-category operations are not allowed");
+        }
+        if (!Double.isFinite(this.value) || !Double.isFinite(other.getValue())) {
+            throw new IllegalArgumentException("Value must be a finite number");
+        }
+    }
+
+    /**
+     * Centralized core arithmetic helper method.
+     */
+    private double performBaseArithmetic(Quantity<U> other, ArithmeticOperation operation) {
+        double v1Base = this.unit.convertToBaseUnit(this.value);
+        double v2Base = other.unit.convertToBaseUnit(other.value);
+        return operation.compute(v1Base, v2Base);
+    }
+
+    /**
+     * Centralized helper for rounding to two decimal places.
+     */
+    private double roundToTwoDecimals(double value) {
+        return Math.round(value * 1000.0) / 1000.0;
+    }
+
+    /**
      * Adds another quantity to this one, returning the result in the original unit.
      */
     public Quantity<U> add(Quantity<U> other) {
@@ -47,14 +103,10 @@ public class Quantity<U extends IMeasurable> {
      * Adds another quantity to this one, returning the result in the specified target unit.
      */
     public Quantity<U> add(Quantity<U> other, U targetUnit) {
-        if (other == null || targetUnit == null) {
-            throw new IllegalArgumentException("Operand and target unit cannot be null");
-        }
-        double v1Base = this.unit.convertToBaseUnit(this.value);
-        double v2Base = other.unit.convertToBaseUnit(other.value);
-        double sumInBase = v1Base + v2Base;
+        validateArithmeticOperands(other, targetUnit, true);
+        double sumInBase = performBaseArithmetic(other, ArithmeticOperation.ADD);
         double sumInTarget = targetUnit.convertFromBaseUnit(sumInBase);
-        return new Quantity<>(sumInTarget, targetUnit);
+        return new Quantity<>(roundToTwoDecimals(sumInTarget), targetUnit);
     }
 
     /**
@@ -68,35 +120,18 @@ public class Quantity<U extends IMeasurable> {
      * Subtracts another quantity from this one, returning the result in the specified target unit.
      */
     public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
-        if (other == null || targetUnit == null) {
-            throw new IllegalArgumentException("Operand and target unit cannot be null");
-        }
-        if (this.unit.getClass() != other.unit.getClass()) {
-            throw new IllegalArgumentException("Cross-category operations are not allowed");
-        }
-        double v1Base = this.unit.convertToBaseUnit(this.value);
-        double v2Base = other.unit.convertToBaseUnit(other.value);
-        double diffInBase = v1Base - v2Base;
+        validateArithmeticOperands(other, targetUnit, true);
+        double diffInBase = performBaseArithmetic(other, ArithmeticOperation.SUBTRACT);
         double diffInTarget = targetUnit.convertFromBaseUnit(diffInBase);
-        return new Quantity<>(diffInTarget, targetUnit);
+        return new Quantity<>(roundToTwoDecimals(diffInTarget), targetUnit);
     }
 
     /**
      * Divides this quantity by another, returning a dimensionless scalar ratio.
      */
     public double divide(Quantity<U> other) {
-        if (other == null) {
-            throw new IllegalArgumentException("Operand cannot be null");
-        }
-        if (this.unit.getClass() != other.unit.getClass()) {
-            throw new IllegalArgumentException("Cross-category operations are not allowed");
-        }
-        double v2Base = other.unit.convertToBaseUnit(other.value);
-        if (Math.abs(v2Base) < 1e-10) {
-            throw new ArithmeticException("Division by zero");
-        }
-        double v1Base = this.unit.convertToBaseUnit(this.value);
-        return v1Base / v2Base;
+        validateArithmeticOperands(other, null, false);
+        return performBaseArithmetic(other, ArithmeticOperation.DIVIDE);
     }
 
     public double getValue() {
