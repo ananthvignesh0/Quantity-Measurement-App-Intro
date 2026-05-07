@@ -284,5 +284,97 @@ public class QuantityMeasurementAppTest {
     public void testAddition_ExplicitTargetUnit_Gallon() {
         Quantity<VolumeUnit> result = new Quantity<>(3.78541, VolumeUnit.LITRE).add(new Quantity<>(3.78541, VolumeUnit.LITRE), VolumeUnit.GALLON);
         Assertions.assertEquals(2.0, result.getValue(), 0.001);
+    // --- UC12: Subtraction Tests ---
+
+    @Test
+    public void testSubtraction_SameUnit_FeetMinusFeet() {
+        Quantity<LengthUnit> result = new Quantity<>(10.0, LengthUnit.FEET).subtract(new Quantity<>(5.0, LengthUnit.FEET));
+        Assertions.assertEquals(5.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testSubtraction_SameUnit_LitreMinusLitre() {
+        Quantity<VolumeUnit> result = new Quantity<>(10.0, VolumeUnit.LITRE).subtract(new Quantity<>(3.0, VolumeUnit.LITRE));
+        Assertions.assertEquals(7.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testSubtraction_CrossUnit_FeetMinusInches() {
+        Quantity<LengthUnit> result = new Quantity<>(10.0, LengthUnit.FEET).subtract(new Quantity<>(6.0, LengthUnit.INCH));
+        Assertions.assertEquals(9.5, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testSubtraction_ExplicitTargetUnit_Inches() {
+        Quantity<LengthUnit> result = new Quantity<>(10.0, LengthUnit.FEET).subtract(new Quantity<>(6.0, LengthUnit.INCH), LengthUnit.INCH);
+        Assertions.assertEquals(114.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testSubtraction_ResultingInNegative() {
+        Quantity<LengthUnit> result = new Quantity<>(5.0, LengthUnit.FEET).subtract(new Quantity<>(10.0, LengthUnit.FEET));
+        Assertions.assertEquals(-5.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testSubtraction_ResultingInZero() {
+        Quantity<LengthUnit> result = new Quantity<>(10.0, LengthUnit.FEET).subtract(new Quantity<>(120.0, LengthUnit.INCH));
+        Assertions.assertEquals(0.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testSubtraction_NullOperand() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            new Quantity<>(10.0, LengthUnit.FEET).subtract(null);
+        });
+    }
+
+    @Test
+    public void testSubtraction_CrossCategory() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            // Using raw type cast to force compilation of invalid type for runtime check
+            new Quantity<>(10.0, LengthUnit.FEET).subtract((Quantity) new Quantity<>(5.0, WeightUnit.KILOGRAM));
+        });
+    }
+
+    // --- UC12: Division Tests ---
+
+    @Test
+    public void testDivision_SameUnit_FeetDividedByFeet() {
+        double result = new Quantity<>(10.0, LengthUnit.FEET).divide(new Quantity<>(2.0, LengthUnit.FEET));
+        Assertions.assertEquals(5.0, result, EPSILON);
+    }
+
+    @Test
+    public void testDivision_CrossUnit_FeetDividedByInches() {
+        double result = new Quantity<>(24.0, LengthUnit.INCH).divide(new Quantity<>(2.0, LengthUnit.FEET));
+        Assertions.assertEquals(1.0, result, EPSILON);
+    }
+
+    @Test
+    public void testDivision_RatioLessThanOne() {
+        double result = new Quantity<>(5.0, LengthUnit.FEET).divide(new Quantity<>(10.0, LengthUnit.FEET));
+        Assertions.assertEquals(0.5, result, EPSILON);
+    }
+
+    @Test
+    public void testDivision_ByZero() {
+        Assertions.assertThrows(ArithmeticException.class, () -> {
+            new Quantity<>(10.0, LengthUnit.FEET).divide(new Quantity<>(0.0, LengthUnit.FEET));
+        });
+    }
+
+    @Test
+    public void testDivision_CrossCategory() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            new Quantity<>(10.0, LengthUnit.FEET).divide((Quantity) new Quantity<>(5.0, WeightUnit.KILOGRAM));
+        });
+    }
+
+    @Test
+    public void testDivision_NullOperand() {
+        Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            new Quantity<>(10.0, LengthUnit.FEET).divide(null);
+        });
     }
 }

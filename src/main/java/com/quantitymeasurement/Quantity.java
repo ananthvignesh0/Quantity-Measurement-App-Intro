@@ -57,6 +57,48 @@ public class Quantity<U extends IMeasurable> {
         return new Quantity<>(sumInTarget, targetUnit);
     }
 
+    /**
+     * Subtracts another quantity from this one, returning the result in the original unit.
+     */
+    public Quantity<U> subtract(Quantity<U> other) {
+        return subtract(other, this.unit);
+    }
+
+    /**
+     * Subtracts another quantity from this one, returning the result in the specified target unit.
+     */
+    public Quantity<U> subtract(Quantity<U> other, U targetUnit) {
+        if (other == null || targetUnit == null) {
+            throw new IllegalArgumentException("Operand and target unit cannot be null");
+        }
+        if (this.unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException("Cross-category operations are not allowed");
+        }
+        double v1Base = this.unit.convertToBaseUnit(this.value);
+        double v2Base = other.unit.convertToBaseUnit(other.value);
+        double diffInBase = v1Base - v2Base;
+        double diffInTarget = targetUnit.convertFromBaseUnit(diffInBase);
+        return new Quantity<>(diffInTarget, targetUnit);
+    }
+
+    /**
+     * Divides this quantity by another, returning a dimensionless scalar ratio.
+     */
+    public double divide(Quantity<U> other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Operand cannot be null");
+        }
+        if (this.unit.getClass() != other.unit.getClass()) {
+            throw new IllegalArgumentException("Cross-category operations are not allowed");
+        }
+        double v2Base = other.unit.convertToBaseUnit(other.value);
+        if (Math.abs(v2Base) < 1e-10) {
+            throw new ArithmeticException("Division by zero");
+        }
+        double v1Base = this.unit.convertToBaseUnit(this.value);
+        return v1Base / v2Base;
+    }
+
     public double getValue() {
         return value;
     }

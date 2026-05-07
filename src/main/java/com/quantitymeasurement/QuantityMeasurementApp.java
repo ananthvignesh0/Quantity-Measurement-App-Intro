@@ -33,6 +33,24 @@ public class QuantityMeasurementApp {
         return sum;
     }
 
+    /**
+     * Demonstrates subtraction of two quantities in a target unit.
+     */
+    public static <U extends IMeasurable> Quantity<U> demonstrateSubtraction(Quantity<U> q1, Quantity<U> q2, U targetUnit) {
+        Quantity<U> diff = q1.subtract(q2, targetUnit);
+        System.out.println(String.format("Subtracted %s - %s in %s: %s", q1, q2, targetUnit.getUnitName(), diff));
+        return diff;
+    }
+
+    /**
+     * Demonstrates division of two quantities.
+     */
+    public static <U extends IMeasurable> double demonstrateDivision(Quantity<U> q1, Quantity<U> q2) {
+        double ratio = q1.divide(q2);
+        System.out.println(String.format("Divided %s / %s: %.3f", q1, q2, ratio));
+        return ratio;
+    }
+
     public static void main(String[] args) {
         System.out.println("--- UC10: Generic Quantity Measurement App (Multi-Category Support) ---");
         
@@ -74,5 +92,25 @@ public class QuantityMeasurementApp {
         // Note: Compiler prevents demonstrateEquality(len, wgt) due to type mismatch
         // But the generic equals(Object) handles it at runtime if needed
         System.out.println("Runtime check: 1 FT equals 1 KG? " + len.equals(wgt));
+
+        // Subtraction Demonstrations
+        System.out.println("\n[Subtraction Operations]");
+        Quantity<LengthUnit> feet10 = new Quantity<>(10.0, LengthUnit.FEET);
+        Quantity<LengthUnit> inch6 = new Quantity<>(6.0, LengthUnit.INCH);
+        demonstrateSubtraction(feet10, inch6, LengthUnit.FEET);
+        
+        Quantity<VolumeUnit> litre5 = new Quantity<>(5.0, VolumeUnit.LITRE);
+        Quantity<VolumeUnit> ml500 = new Quantity<>(500.0, VolumeUnit.MILLILITRE);
+        demonstrateSubtraction(litre5, ml500, VolumeUnit.LITRE);
+
+        // Division Demonstrations
+        System.out.println("\n[Division Operations]");
+        Quantity<WeightUnit> kg10 = new Quantity<>(10.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> kg5 = new Quantity<>(5.0, WeightUnit.KILOGRAM);
+        demonstrateDivision(kg10, kg5);
+        
+        Quantity<LengthUnit> inch24 = new Quantity<>(24.0, LengthUnit.INCH);
+        Quantity<LengthUnit> feet2 = new Quantity<>(2.0, LengthUnit.FEET);
+        demonstrateDivision(inch24, feet2);
     }
 }
