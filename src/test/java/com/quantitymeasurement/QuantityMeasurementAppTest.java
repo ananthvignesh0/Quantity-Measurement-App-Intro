@@ -162,19 +162,127 @@ public class QuantityMeasurementAppTest {
 
     @Test
     public void testScalability_NewCategorySimulation() {
-        // Simple mock of a Volume category
-        enum VolumeUnit implements IMeasurable {
+        // Simple mock of a Volume category to verify UC10 logic worked before UC11
+        enum VolumeUnitMock implements IMeasurable {
             LITER(1.0), GALLON(3.78541);
             private final double factor;
-            VolumeUnit(double factor) { this.factor = factor; }
+            VolumeUnitMock(double factor) { this.factor = factor; }
             @Override public double getConversionFactor() { return factor; }
             @Override public double convertToBaseUnit(double v) { return v * factor; }
             @Override public double convertFromBaseUnit(double bv) { return bv / factor; }
             @Override public String getUnitName() { return name(); }
         }
 
-        Quantity<VolumeUnit> liter = new Quantity<>(3.78541, VolumeUnit.LITER);
-        Quantity<VolumeUnit> gallon = new Quantity<>(1.0, VolumeUnit.GALLON);
+        Quantity<VolumeUnitMock> liter = new Quantity<>(3.78541, VolumeUnitMock.LITER);
+        Quantity<VolumeUnitMock> gallon = new Quantity<>(1.0, VolumeUnitMock.GALLON);
         Assertions.assertTrue(liter.equals(gallon));
+    }
+
+    // --- Volume Unit Enum Tests (UC11) ---
+
+    @Test
+    public void testVolumeUnitEnum_LitreConstant() {
+        Assertions.assertEquals(1.0, VolumeUnit.LITRE.getConversionFactor());
+        Assertions.assertEquals("LITRE", VolumeUnit.LITRE.getUnitName());
+    }
+
+    @Test
+    public void testVolumeUnitEnum_MillilitreConstant() {
+        Assertions.assertEquals(0.001, VolumeUnit.MILLILITRE.getConversionFactor(), EPSILON);
+    }
+
+    @Test
+    public void testVolumeUnitEnum_GallonConstant() {
+        Assertions.assertEquals(3.78541, VolumeUnit.GALLON.getConversionFactor(), EPSILON);
+    }
+
+    // --- Volume Equality Tests ---
+
+    @Test
+    public void testEquality_LitreToLitre_SameValue() {
+        Assertions.assertTrue(new Quantity<>(1.0, VolumeUnit.LITRE).equals(new Quantity<>(1.0, VolumeUnit.LITRE)));
+    }
+
+    @Test
+    public void testEquality_LitreToLitre_DifferentValue() {
+        Assertions.assertFalse(new Quantity<>(1.0, VolumeUnit.LITRE).equals(new Quantity<>(2.0, VolumeUnit.LITRE)));
+    }
+
+    @Test
+    public void testEquality_LitreToMillilitre_EquivalentValue() {
+        Assertions.assertTrue(new Quantity<>(1.0, VolumeUnit.LITRE).equals(new Quantity<>(1000.0, VolumeUnit.MILLILITRE)));
+    }
+
+    @Test
+    public void testEquality_MillilitreToLitre_EquivalentValue() {
+        Assertions.assertTrue(new Quantity<>(1000.0, VolumeUnit.MILLILITRE).equals(new Quantity<>(1.0, VolumeUnit.LITRE)));
+    }
+
+    @Test
+    public void testEquality_LitreToGallon_EquivalentValue() {
+        Assertions.assertTrue(new Quantity<>(1.0, VolumeUnit.LITRE).equals(new Quantity<>(1.0 / 3.78541, VolumeUnit.GALLON)));
+    }
+
+    @Test
+    public void testEquality_GallonToLitre_EquivalentValue() {
+        Assertions.assertTrue(new Quantity<>(1.0, VolumeUnit.GALLON).equals(new Quantity<>(3.78541, VolumeUnit.LITRE)));
+    }
+
+    @Test
+    public void testEquality_VolumeVsLength_Incompatible() {
+        Assertions.assertFalse(new Quantity<>(1.0, VolumeUnit.LITRE).equals(new Quantity<>(1.0, LengthUnit.FEET)));
+    }
+
+    @Test
+    public void testEquality_VolumeVsWeight_Incompatible() {
+        Assertions.assertFalse(new Quantity<>(1.0, VolumeUnit.LITRE).equals(new Quantity<>(1.0, WeightUnit.KILOGRAM)));
+    }
+
+    // --- Volume Conversion Tests ---
+
+    @Test
+    public void testConversion_LitreToMillilitre() {
+        Quantity<VolumeUnit> result = new Quantity<>(1.0, VolumeUnit.LITRE).convertTo(VolumeUnit.MILLILITRE);
+        Assertions.assertEquals(1000.0, result.getValue(), EPSILON);
+        Assertions.assertEquals(VolumeUnit.MILLILITRE, result.getUnit());
+    }
+
+    @Test
+    public void testConversion_MillilitreToLitre() {
+        Quantity<VolumeUnit> result = new Quantity<>(1000.0, VolumeUnit.MILLILITRE).convertTo(VolumeUnit.LITRE);
+        Assertions.assertEquals(1.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testConversion_GallonToLitre() {
+        Quantity<VolumeUnit> result = new Quantity<>(1.0, VolumeUnit.GALLON).convertTo(VolumeUnit.LITRE);
+        Assertions.assertEquals(3.785, result.getValue(), 0.001); // 3.785 due to rounding in generic convertTo
+    }
+
+    // --- Volume Addition Tests ---
+
+    @Test
+    public void testAddition_SameUnit_LitrePlusLitre() {
+        Quantity<VolumeUnit> result = new Quantity<>(1.0, VolumeUnit.LITRE).add(new Quantity<>(2.0, VolumeUnit.LITRE));
+        Assertions.assertEquals(3.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testAddition_CrossUnit_LitrePlusMillilitre() {
+        Quantity<VolumeUnit> result = new Quantity<>(1.0, VolumeUnit.LITRE).add(new Quantity<>(1000.0, VolumeUnit.MILLILITRE));
+        Assertions.assertEquals(2.0, result.getValue(), EPSILON);
+        Assertions.assertEquals(VolumeUnit.LITRE, result.getUnit());
+    }
+
+    @Test
+    public void testAddition_ExplicitTargetUnit_Litre() {
+        Quantity<VolumeUnit> result = new Quantity<>(1.0, VolumeUnit.LITRE).add(new Quantity<>(1000.0, VolumeUnit.MILLILITRE), VolumeUnit.LITRE);
+        Assertions.assertEquals(2.0, result.getValue(), EPSILON);
+    }
+
+    @Test
+    public void testAddition_ExplicitTargetUnit_Gallon() {
+        Quantity<VolumeUnit> result = new Quantity<>(3.78541, VolumeUnit.LITRE).add(new Quantity<>(3.78541, VolumeUnit.LITRE), VolumeUnit.GALLON);
+        Assertions.assertEquals(2.0, result.getValue(), 0.001);
     }
 }

@@ -55,6 +55,17 @@ public class QuantityMeasurementApp {
         demonstrateConversion(pound1, WeightUnit.GRAM);
         demonstrateAddition(kg1, gram1000, WeightUnit.KILOGRAM);
 
+        // Volume Demonstrations
+        System.out.println("\n[Volume Operations]");
+        Quantity<VolumeUnit> litre1 = new Quantity<>(1.0, VolumeUnit.LITRE);
+        Quantity<VolumeUnit> ml1000 = new Quantity<>(1000.0, VolumeUnit.MILLILITRE);
+        demonstrateEquality(litre1, ml1000);
+        demonstrateConversion(litre1, VolumeUnit.MILLILITRE);
+        
+        Quantity<VolumeUnit> gallon1 = new Quantity<>(1.0, VolumeUnit.GALLON);
+        demonstrateConversion(gallon1, VolumeUnit.LITRE);
+        demonstrateAddition(litre1, gallon1, VolumeUnit.LITRE);
+
         // Cross-Category Prevention
         System.out.println("\n[Cross-Category Prevention]");
         Quantity<LengthUnit> len = new Quantity<>(1.0, LengthUnit.FEET);
