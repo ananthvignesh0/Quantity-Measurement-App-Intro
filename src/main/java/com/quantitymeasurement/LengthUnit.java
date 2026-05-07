@@ -4,7 +4,7 @@ package com.quantitymeasurement;
  * UC8: Standalone LengthUnit Enum with Conversion Responsibility.
  * Base unit is FEET (1.0).
  */
-public enum LengthUnit {
+public enum LengthUnit implements IMeasurable {
     FEET(1.0),
     INCH(1.0 / 12.0),
     YARD(3.0),
@@ -32,5 +32,10 @@ public enum LengthUnit {
 
     public double getConversionFactor() {
         return conversionFactor;
+    }
+
+    @Override
+    public String getUnitName() {
+        return name();
     }
 }

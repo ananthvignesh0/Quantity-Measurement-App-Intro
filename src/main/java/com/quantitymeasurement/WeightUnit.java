@@ -4,7 +4,7 @@ package com.quantitymeasurement;
  * UC9: Standalone WeightUnit Enum with Conversion Responsibility.
  * Base unit is KILOGRAM (1.0).
  */
-public enum WeightUnit {
+public enum WeightUnit implements IMeasurable {
     KILOGRAM(1.0),
     GRAM(0.001),
     POUND(0.453592);
@@ -31,5 +31,10 @@ public enum WeightUnit {
 
     public double getConversionFactor() {
         return conversionFactor;
+    }
+
+    @Override
+    public String getUnitName() {
+        return name();
     }
 }

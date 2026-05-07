@@ -1,181 +1,67 @@
 package com.quantitymeasurement;
 
-import java.util.Objects;
-
 /**
  * The QuantityMeasurementApp class provides APIs for length and weight comparisons,
- * unit conversions, and arithmetic operations across different categories.
+ * unit conversions, and arithmetic operations across different categories using a generic architecture.
  */
 public class QuantityMeasurementApp {
 
     /**
-     * Value object representing a length measurement.
+     * Demonstrates equality between two quantities of the same category.
      */
-    public static class QuantityLength {
-        private final double value;
-        private final LengthUnit unit;
-
-        public QuantityLength(double value, LengthUnit unit) {
-            if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Value must be a finite number");
-            }
-            if (unit == null) {
-                throw new IllegalArgumentException("Unit cannot be null");
-            }
-            this.value = value;
-            this.unit = unit;
-        }
-
-        public QuantityLength convertTo(LengthUnit targetUnit) {
-            if (targetUnit == null) {
-                throw new IllegalArgumentException("Target unit cannot be null");
-            }
-            double baseValue = this.unit.convertToBaseUnit(this.value);
-            double convertedValue = targetUnit.convertFromBaseUnit(baseValue);
-            return new QuantityLength(convertedValue, targetUnit);
-        }
-
-        public QuantityLength add(QuantityLength that, LengthUnit targetUnit) {
-            if (that == null || targetUnit == null) {
-                throw new IllegalArgumentException("Operand and target unit cannot be null");
-            }
-            double v1Base = this.unit.convertToBaseUnit(this.value);
-            double v2Base = that.unit.convertToBaseUnit(that.value);
-            double sumInBase = v1Base + v2Base;
-            double sumInTarget = targetUnit.convertFromBaseUnit(sumInBase);
-            return new QuantityLength(sumInTarget, targetUnit);
-        }
-
-        public QuantityLength add(QuantityLength that) {
-            return add(that, this.unit);
-        }
-
-        public double getValue() { return value; }
-        public LengthUnit getUnit() { return unit; }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            QuantityLength that = (QuantityLength) obj;
-            double v1 = this.unit.convertToBaseUnit(this.value);
-            double v2 = that.unit.convertToBaseUnit(that.value);
-            return Math.abs(v1 - v2) < 1e-6;
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(Math.round(unit.convertToBaseUnit(value) * 1000000.0) / 1000000.0);
-        }
-
-        @Override
-        public String toString() {
-            return String.format("%.3f %s", value, unit);
-        }
+    public static <U extends IMeasurable> boolean demonstrateEquality(Quantity<U> q1, Quantity<U> q2) {
+        boolean isEqual = q1.equals(q2);
+        System.out.println(String.format("Comparing %s and %s: %b", q1, q2, isEqual));
+        return isEqual;
     }
 
     /**
-     * UC9: Value object representing a weight measurement.
+     * Demonstrates conversion of a quantity to a target unit.
      */
-    public static class QuantityWeight {
-        private final double value;
-        private final WeightUnit unit;
-
-        public QuantityWeight(double value, WeightUnit unit) {
-            if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Value must be a finite number");
-            }
-            if (unit == null) {
-                throw new IllegalArgumentException("Unit cannot be null");
-            }
-            this.value = value;
-            this.unit = unit;
-        }
-
-        public QuantityWeight convertTo(WeightUnit targetUnit) {
-            if (targetUnit == null) {
-                throw new IllegalArgumentException("Target unit cannot be null");
-            }
-            double baseValue = this.unit.convertToBaseUnit(this.value);
-            double convertedValue = targetUnit.convertFromBaseUnit(baseValue);
-            return new QuantityWeight(convertedValue, targetUnit);
-        }
-
-        public QuantityWeight add(QuantityWeight that, WeightUnit targetUnit) {
-            if (that == null || targetUnit == null) {
-                throw new IllegalArgumentException("Operand and target unit cannot be null");
-            }
-            double v1Base = this.unit.convertToBaseUnit(this.value);
-            double v2Base = that.unit.convertToBaseUnit(that.value);
-            double sumInBase = v1Base + v2Base;
-            double sumInTarget = targetUnit.convertFromBaseUnit(sumInBase);
-            return new QuantityWeight(sumInTarget, targetUnit);
-        }
-
-        public QuantityWeight add(QuantityWeight that) {
-            return add(that, this.unit);
-        }
-
-        public double getValue() { return value; }
-        public WeightUnit getUnit() { return unit; }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) return true;
-            if (obj == null || getClass() != obj.getClass()) return false;
-            QuantityWeight that = (QuantityWeight) obj;
-            double v1 = this.unit.convertToBaseUnit(this.value);
-            double v2 = that.unit.convertToBaseUnit(that.value);
-            return Math.abs(v1 - v2) < 1e-6;
-        }
-
-        @Override
-        public int hashCode() {
-            return Objects.hash(Math.round(unit.convertToBaseUnit(value) * 1000000.0) / 1000000.0);
-        }
-
-        @Override
-        public String toString() {
-            return String.format("%.3f %s", value, unit);
-        }
+    public static <U extends IMeasurable> Quantity<U> demonstrateConversion(Quantity<U> quantity, U targetUnit) {
+        Quantity<U> converted = quantity.convertTo(targetUnit);
+        System.out.println(String.format("Converted %s to %s: %s", quantity, targetUnit.getUnitName(), converted));
+        return converted;
     }
 
-    // Static API methods
-
-    public static QuantityLength add(QuantityLength l1, QuantityLength l2, LengthUnit targetUnit) {
-        if (l1 == null) throw new IllegalArgumentException("First operand cannot be null");
-        return l1.add(l2, targetUnit);
-    }
-
-    public static QuantityWeight add(QuantityWeight w1, QuantityWeight w2, WeightUnit targetUnit) {
-        if (w1 == null) throw new IllegalArgumentException("First operand cannot be null");
-        return w1.add(w2, targetUnit);
-    }
-
-    public static double convert(double value, LengthUnit source, LengthUnit target) {
-        return new QuantityLength(value, source).convertTo(target).getValue();
-    }
-
-    public static double convert(double value, WeightUnit source, WeightUnit target) {
-        return new QuantityWeight(value, source).convertTo(target).getValue();
+    /**
+     * Demonstrates addition of two quantities in a target unit.
+     */
+    public static <U extends IMeasurable> Quantity<U> demonstrateAddition(Quantity<U> q1, Quantity<U> q2, U targetUnit) {
+        Quantity<U> sum = q1.add(q2, targetUnit);
+        System.out.println(String.format("Added %s + %s in %s: %s", q1, q2, targetUnit.getUnitName(), sum));
+        return sum;
     }
 
     public static void main(String[] args) {
-        System.out.println("--- UC9: Multi-Category Quantity Measurement App ---");
+        System.out.println("--- UC10: Generic Quantity Measurement App (Multi-Category Support) ---");
         
-        QuantityWeight kg1 = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
-        System.out.println("1.0 KG to GRAM: " + kg1.convertTo(WeightUnit.GRAM));
-        
-        QuantityWeight lb1 = new QuantityWeight(1.0, WeightUnit.POUND);
-        System.out.println("1.0 POUND to GRAM: " + lb1.convertTo(WeightUnit.GRAM));
+        // Length Demonstrations
+        System.out.println("\n[Length Operations]");
+        Quantity<LengthUnit> feet1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> inch12 = new Quantity<>(12.0, LengthUnit.INCH);
+        demonstrateEquality(feet1, inch12);
+        demonstrateConversion(feet1, LengthUnit.INCH);
+        demonstrateAddition(feet1, inch12, LengthUnit.FEET);
 
-        QuantityWeight sum = kg1.add(new QuantityWeight(1000.0, WeightUnit.GRAM));
-        System.out.println("1 KG + 1000 G in KG: " + sum);
+        // Weight Demonstrations
+        System.out.println("\n[Weight Operations]");
+        Quantity<WeightUnit> kg1 = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> gram1000 = new Quantity<>(1000.0, WeightUnit.GRAM);
+        demonstrateEquality(kg1, gram1000);
+        demonstrateConversion(kg1, WeightUnit.GRAM);
         
-        System.out.println("1 KG equals 2.20462 LBS: " + 
-            new QuantityWeight(1.0, WeightUnit.KILOGRAM).equals(new QuantityWeight(2.2046226, WeightUnit.POUND)));
-            
-        System.out.println("Weight vs Length equality (1 KG == 1 FT): " + 
-            new QuantityWeight(1.0, WeightUnit.KILOGRAM).equals(new QuantityLength(1.0, LengthUnit.FEET)));
+        Quantity<WeightUnit> pound1 = new Quantity<>(1.0, WeightUnit.POUND);
+        demonstrateConversion(pound1, WeightUnit.GRAM);
+        demonstrateAddition(kg1, gram1000, WeightUnit.KILOGRAM);
+
+        // Cross-Category Prevention
+        System.out.println("\n[Cross-Category Prevention]");
+        Quantity<LengthUnit> len = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<WeightUnit> wgt = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        
+        // Note: Compiler prevents demonstrateEquality(len, wgt) due to type mismatch
+        // But the generic equals(Object) handles it at runtime if needed
+        System.out.println("Runtime check: 1 FT equals 1 KG? " + len.equals(wgt));
     }
 }
